@@ -1,0 +1,224 @@
+None selected
+
+Skip to content
+Using Augusta Preparatory Day School Mail with screen readers
+
+1 of 9,887
+Honors Algebra 2 Polynomial Lessons — Word documents
+External
+Inbox
+
+stevegalvin618@gmail.com
+Attachments
+11:43 AM (3 minutes ago)
+to me
+
+Hi Steve,
+
+Attached are the Honors Algebra 2 polynomial lessons as Word documents:
+
+- Lesson 1 End Behavior handout (2 pages)
+- Lesson 2 Graphing Polynomials handout (10 pages)
+- Teacher Examples for both lessons (8 pages, all problems worked with graphs)
+
+The Lesson 1 interactive (End Behavior Explorer) is also attached as
+an HTML file. It is not a Word document, so just save it and
+double-click it to open it in any browser. It works offline and does
+not need the internet.
+
+— Boone
+
+ 4 Attachments
+  •  Scanned by Gmail Security Sandbox
+lesson1-interactive.html
+100%
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>End Behavior Explorer — The Leading Term Test</title>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: Arial, Helvetica, sans-serif; margin: 0; padding: 18px 26px 30px;
+         color: #111; background: #fff; }
+  h1 { font-size: 30px; margin: 0 0 4px; }
+  .sub { font-size: 17px; color: #444; margin: 0 0 16px; }
+  .wrap { display: flex; gap: 24px; align-items: flex-start; flex-wrap: wrap; }
+  canvas { border: 2px solid #222; background: #fff; }
+  .panel { min-width: 320px; max-width: 420px; flex: 1; }
+  .ctl { margin: 0 0 18px; }
+  .ctl label { font-size: 18px; font-weight: bold; display: block; margin-bottom: 4px; }
+  .ctl .val { font-size: 20px; font-weight: bold; color: #1a5fb4; }
+  input[type=range] { width: 100%; height: 28px; }
+  .ticks { display: flex; justify-content: space-between; font-size: 13px; color: #555; }
+  .presets { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 18px; }
+  .presets button { font-size: 15px; padding: 8px 12px; border: 2px solid #1a5fb4;
+    background: #fff; color: #1a5fb4; border-radius: 6px; cursor: pointer; font-weight: bold; }
+  .presets button:hover { background: #1a5fb4; color: #fff; }
+  .check { font-size: 17px; margin: 0 0 18px; }
+  .check input { width: 20px; height: 20px; vertical-align: middle; }
+  .readout { border: 2px solid #222; border-radius: 8px; padding: 14px 16px; font-size: 18px;
+    line-height: 1.55; background: #f7f7f7; }
+  .readout .hidden { color: #888; font-style: italic; }
+  .readout b { color: #1a5fb4; }
+  .btn { font-size: 16px; padding: 9px 16px; border-radius: 6px; cursor: pointer;
+    border: 2px solid #222; background: #222; color: #fff; font-weight: bold; margin-top: 12px; }
+  .btn.ghost { background: #fff; color: #222; }
+  .prompt { margin-top: 22px; font-size: 18px; line-height: 1.5; max-width: 980px;
+    border-left: 6px solid #1a5fb4; padding-left: 14px; }
+</style>
+</head>
+<body>
+<h1>End Behavior Explorer</h1>
+<p class="sub">The Leading Term Test &mdash; move the sliders and watch what happens to the two ends of the graph.</p>
+
+<div class="wrap">
+  <canvas id="g" width="640" height="480"></canvas>
+
+  <div class="panel">
+    <div class="ctl">
+      <label>Degree <span class="val" id="degVal">3</span></label>
+      <input type="range" id="deg" min="2" max="6" step="1" value="3">
+      <div class="ticks"><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span></div>
+    </div>
+
+    <div class="ctl">
+      <label>Leading coefficient <span class="val" id="lcVal">1</span></label>
+      <input type="range" id="lc" min="-3" max="3" step="0.5" value="1">
+      <div class="ticks"><span>&minus;3</span><span>&minus;1.5</span><span>0</span><span>1.5</span><span>3</span></div>
+    </div>
+
+    <div class="presets">
+      <button data-deg="2" data-lc="1">Even, +</button>
+      <button data-deg="2" data-lc="-1">Even, &minus;</button>
+      <button data-deg="3" data-lc="1">Odd, +</button>
+      <button data-deg="3" data-lc="-1">Odd, &minus;</button>
+    </div>
+
+    <label class="check"><input type="checkbox" id="lower"> Add lower terms (&minus;3x + 2)</label>
+
+    <div class="readout" id="readout"></div>
+    <button class="btn" id="reveal">Reveal the end behavior</button>
+    <button class="btn ghost" id="reset">Reset</button>
+  </div>
+</div>
+
+<p class="prompt"><b>What do you notice?</b> Move the sliders one at a time. Change only the degree &mdash; what happens
+to the ends? Change only the sign of the leading coefficient &mdash; what happens? Turn on the lower terms &mdash; does
+anything change at the ends? Fill in the four-case chart on your handout from what you see.</p>
+
+<script>
+const cv = document.getElementById('g');
+const ctx = cv.getContext('2d');
+const W = cv.width, H = cv.height;
+const XMIN = -6, XMAX = 6, YMIN = -12, YMAX = 12;
+let revealed = false;
+
+const degEl = document.getElementById('deg');
+const lcEl = document.getElementById('lc');
+const lowerEl = document.getElementById('lower');
+const readout = document.getElementById('readout');
+
+function fmt(n) {
+  if (n === 0) return '0';
+  if (Number.isInteger(n)) return String(n);
+  return n.toFixed(1);
+}
+function termStr(a, n) {
+  if (a === 1) return 'x' + (n === 1 ? '' : '^' + n);
+  if (a === -1) return '-x' + (n === 1 ? '' : '^' + n);
+  return fmt(a) + 'x' + (n === 1 ? '' : '^' + n);
+}
+function f(x) {
+  const n = +degEl.value;
+  let a = +lcEl.value;
+  if (a === 0) a = 0.5;
+  let y = a * Math.pow(x, n);
+  if (lowerEl.checked) y += -3 * x + 2;
+  return y;
+}
+function px(x) { return (x - XMIN) / (XMAX - XMIN) * W; }
+function py(y) { return H - (y - YMIN) / (YMAX - YMIN) * H; }
+
+function draw() {
+  ctx.clearRect(0, 0, W, H);
+  // grid
+  ctx.strokeStyle = '#ddd'; ctx.lineWidth = 1;
+  for (let gx = XMIN; gx <= XMAX; gx++) { ctx.beginPath(); ctx.moveTo(px(gx), 0); ctx.lineTo(px(gx), H); ctx.stroke(); }
+  for (let gy = YMIN; gy <= YMAX; gy++) { ctx.beginPath(); ctx.moveTo(0, py(gy)); ctx.lineTo(W, py(gy)); ctx.stroke(); }
+  // axes
+  ctx.strokeStyle = '#000'; ctx.lineWidth = 1.6;
+  ctx.beginPath(); ctx.moveTo(0, py(0)); ctx.lineTo(W, py(0)); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(px(0), 0); ctx.lineTo(px(0), H); ctx.stroke();
+  // tick labels
+  ctx.fillStyle = '#333'; ctx.font = '13px Arial';
+  for (let gx = XMIN; gx <= XMAX; gx++) if (gx !== 0) {
+    const lx = gx === XMIN ? px(gx) + 2 : gx === XMAX ? px(gx) - 12 : px(gx) - 3;
+    ctx.fillText(gx, lx, py(0) + 16);
+  }
+  for (let gy = YMIN; gy <= YMAX; gy += 2) if (gy !== 0) ctx.fillText(gy, px(0) + 6, py(gy) + 4);
+  // curve
+  ctx.strokeStyle = '#1a5fb4'; ctx.lineWidth = 3;
+  ctx.beginPath();
+  let started = false;
+  const N = 500;
+  for (let i = 0; i <= N; i++) {
+    const x = XMIN + (XMAX - XMIN) * i / N;
+    const y = Math.max(YMIN - 4, Math.min(YMAX + 4, f(x)));
+    if (!started) { ctx.moveTo(px(x), py(y)); started = true; }
+    else ctx.lineTo(px(x), py(y));
+  }
+  ctx.stroke();
+  // end arrows: direction the curve is heading at each end
+  const yL = f(XMIN), yR = f(XMAX);
+  arrow(px(XMIN) + 4, py(Math.max(YMIN, Math.min(YMAX, yL))), yL > 0 ? -1 : 1);
+  arrow(px(XMAX) - 4, py(Math.max(YMIN, Math.min(YMAX, yR))), yR > 0 ? -1 : 1);
+  updateReadout();
+}
+function arrow(x, y, dir) { // dir -1 = pointing up, 1 = pointing down
+  ctx.fillStyle = '#1a5fb4';
+  ctx.beginPath();
+  ctx.moveTo(x, y + dir * 12);
+  ctx.lineTo(x - 7, y - dir * 2);
+  ctx.lineTo(x + 7, y - dir * 2);
+  ctx.closePath(); ctx.fill();
+}
+function updateReadout() {
+  const n = +degEl.value;
+  let a = +lcEl.value;
+  if (a === 0) a = 0.5;
+  const parity = n % 2 === 0 ? 'even' : 'odd';
+  const sign = a > 0 ? 'positive' : 'negative';
+  let left, right;
+  if (n % 2 === 0) { left = a > 0 ? '+&infin;' : '&minus;&infin;'; right = left; }
+  else { left = a > 0 ? '&minus;&infin;' : '+&infin;'; right = a > 0 ? '+&infin;' : '&minus;&infin;'; }
+  const lead = 'Leading term: <b>' + termStr(a, n) + '</b><br>Degree: <b>' + n + ' (' + parity + ')</b><br>' +
+    'Leading coefficient: <b>' + fmt(a) + ' (' + sign + ')</b><br>';
+  readout.innerHTML = lead + (revealed
+    ? 'As x &rarr; &minus;&infin;, f(x) &rarr; <b>' + left + '</b><br>As x &rarr; +&infin;, f(x) &rarr; <b>' + right + '</b>'
+    : '<span class="hidden">End behavior hidden &mdash; look at the graph first, then reveal.</span>');
+}
+document.getElementById('reveal').addEventListener('click', () => {
+  revealed = !revealed;
+  document.getElementById('reveal').textContent = revealed ? 'Hide the end behavior' : 'Reveal the end behavior';
+  updateReadout();
+});
+document.getElementById('reset').addEventListener('click', () => {
+  degEl.value = 3; lcEl.value = 1; lowerEl.checked = false; revealed = false;
+  document.getElementById('reveal').textContent = 'Reveal the end behavior';
+  sync(); draw();
+});
+function sync() {
+  document.getElementById('degVal').textContent = degEl.value;
+  let a = +lcEl.value; if (a === 0) a = 0.5;
+  document.getElementById('lcVal').textContent = fmt(a);
+}
+[degEl, lcEl, lowerEl].forEach(el => el.addEventListener('input', () => { sync(); draw(); }));
+document.querySelectorAll('.presets button').forEach(b => b.addEventListener('click', () => {
+  degEl.value = b.dataset.deg; lcEl.value = b.dataset.lc; sync(); draw();
+}));
+sync(); draw();
+</script>
+</body>
+</html>
+Displaying lesson1-interactive.html.
